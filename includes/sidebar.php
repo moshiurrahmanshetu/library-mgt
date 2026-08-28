@@ -67,24 +67,22 @@ $is_admin = ($user_role === 'admin');
         <!-- Pre-structured so layout won't require restructuring in later phases -->
         <!-- =============================================================== -->
 
-        <!-- Books module - Phase 2 -->
-        <li class="sidebar-heading">Catalog (Phase 2)</li>
+        <?php if ($is_admin_or_librarian): ?>
+        <!-- Books & Categories Management (Phase 2) -->
+        <li class="sidebar-heading">Catalog Management</li>
         <li class="nav-item">
-            <a href="#" class="nav-link-custom disabled" tabindex="-1" aria-disabled="true">
+            <a href="<?php echo BASE_URL; ?>books/list_books.php" class="nav-link-custom <?php echo ($current_dir === 'books') ? 'active' : ''; ?>">
                 <i class="bi bi-journal-bookmark"></i>
                 <span>Manage Books</span>
-                <span class="badge-future">Soon</span>
             </a>
         </li>
         <li class="nav-item">
-            <a href="#" class="nav-link-custom disabled" tabindex="-1" aria-disabled="true">
+            <a href="<?php echo BASE_URL; ?>categories/list_categories.php" class="nav-link-custom <?php echo ($current_dir === 'categories') ? 'active' : ''; ?>">
                 <i class="bi bi-tags"></i>
                 <span>Categories</span>
-                <span class="badge-future">Soon</span>
             </a>
         </li>
 
-        <?php if ($is_admin_or_librarian): ?>
         <!-- Members module - Phase 3 -->
         <li class="sidebar-heading">Members (Phase 3)</li>
         <li class="nav-item">
@@ -125,8 +123,14 @@ $is_admin = ($user_role === 'admin');
             </a>
         </li>
         <?php else: ?>
-        <!-- Member specific future modules -->
+        <!-- Member specific modules -->
         <li class="sidebar-heading">My Library</li>
+        <li class="nav-item">
+            <a href="<?php echo BASE_URL; ?>books/list_books.php" class="nav-link-custom <?php echo ($current_dir === 'books') ? 'active' : ''; ?>">
+                <i class="bi bi-journal-text"></i>
+                <span>Browse Books</span>
+            </a>
+        </li>
         <li class="nav-item">
             <a href="#" class="nav-link-custom disabled" tabindex="-1" aria-disabled="true">
                 <i class="bi bi-bookmark-check"></i>
