@@ -83,13 +83,12 @@ $is_admin = ($user_role === 'admin');
             </a>
         </li>
 
-        <!-- Members module - Phase 3 -->
-        <li class="sidebar-heading">Members (Phase 3)</li>
+        <!-- Members Management (Phase 3) -->
+        <li class="sidebar-heading">Member Management</li>
         <li class="nav-item">
-            <a href="#" class="nav-link-custom disabled" tabindex="-1" aria-disabled="true">
+            <a href="<?php echo BASE_URL; ?>members/list_members.php" class="nav-link-custom <?php echo ($current_dir === 'members') ? 'active' : ''; ?>">
                 <i class="bi bi-people"></i>
                 <span>Manage Members</span>
-                <span class="badge-future">Soon</span>
             </a>
         </li>
 
