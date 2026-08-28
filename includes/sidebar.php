@@ -1,0 +1,166 @@
+<?php
+/**
+ * Shared Collapsible Sidebar Navigation
+ * Library Management System - Phase 1
+ */
+
+$current_script = basename($_SERVER['SCRIPT_NAME']);
+$current_dir = basename(dirname($_SERVER['SCRIPT_NAME']));
+$user_role = isset($_SESSION['role']) ? strtolower($_SESSION['role']) : 'member';
+$is_admin_or_librarian = in_array($user_role, ['admin', 'librarian'], true);
+$is_admin = ($user_role === 'admin');
+?>
+<aside id="sidebar">
+    <!-- Sidebar Header / Brand -->
+    <div class="sidebar-header">
+        <a href="<?php echo BASE_URL; ?>dashboard/index.php" class="sidebar-brand">
+            <i class="bi bi-book-half"></i>
+            <span>Library MS</span>
+        </a>
+    </div>
+
+    <!-- Sidebar Navigation Menu -->
+    <ul class="sidebar-menu">
+        <!-- Main Core Section -->
+        <li class="sidebar-heading">Main Navigation</li>
+        
+        <li class="nav-item">
+            <a href="<?php echo BASE_URL; ?>dashboard/index.php" class="nav-link-custom <?php echo ($current_dir === 'dashboard') ? 'active' : ''; ?>">
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+
+        <!-- Profile Section -->
+        <li class="sidebar-heading">My Account</li>
+        
+        <li class="nav-item">
+            <a href="<?php echo BASE_URL; ?>profile/view_profile.php" class="nav-link-custom <?php echo ($current_script === 'view_profile.php') ? 'active' : ''; ?>">
+                <i class="bi bi-person-badge"></i>
+                <span>View Profile</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="<?php echo BASE_URL; ?>profile/edit_profile.php" class="nav-link-custom <?php echo ($current_script === 'edit_profile.php') ? 'active' : ''; ?>">
+                <i class="bi bi-pencil-square"></i>
+                <span>Edit Profile</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="<?php echo BASE_URL; ?>profile/change_avatar.php" class="nav-link-custom <?php echo ($current_script === 'change_avatar.php') ? 'active' : ''; ?>">
+                <i class="bi bi-image"></i>
+                <span>Change Avatar</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="<?php echo BASE_URL; ?>profile/change_password.php" class="nav-link-custom <?php echo ($current_script === 'change_password.php') ? 'active' : ''; ?>">
+                <i class="bi bi-shield-lock"></i>
+                <span>Change Password</span>
+            </a>
+        </li>
+
+        <!-- =============================================================== -->
+        <!-- Future Modules Placeholders (Phase 2 to Phase 6)               -->
+        <!-- Pre-structured so layout won't require restructuring in later phases -->
+        <!-- =============================================================== -->
+
+        <!-- Books module - Phase 2 -->
+        <li class="sidebar-heading">Catalog (Phase 2)</li>
+        <li class="nav-item">
+            <a href="#" class="nav-link-custom disabled" tabindex="-1" aria-disabled="true">
+                <i class="bi bi-journal-bookmark"></i>
+                <span>Manage Books</span>
+                <span class="badge-future">Soon</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="#" class="nav-link-custom disabled" tabindex="-1" aria-disabled="true">
+                <i class="bi bi-tags"></i>
+                <span>Categories</span>
+                <span class="badge-future">Soon</span>
+            </a>
+        </li>
+
+        <?php if ($is_admin_or_librarian): ?>
+        <!-- Members module - Phase 3 -->
+        <li class="sidebar-heading">Members (Phase 3)</li>
+        <li class="nav-item">
+            <a href="#" class="nav-link-custom disabled" tabindex="-1" aria-disabled="true">
+                <i class="bi bi-people"></i>
+                <span>Manage Members</span>
+                <span class="badge-future">Soon</span>
+            </a>
+        </li>
+
+        <!-- Issue & Return module - Phase 4 -->
+        <li class="sidebar-heading">Circulation (Phase 4)</li>
+        <li class="nav-item">
+            <a href="#" class="nav-link-custom disabled" tabindex="-1" aria-disabled="true">
+                <i class="bi bi-arrow-left-right"></i>
+                <span>Issue & Returns</span>
+                <span class="badge-future">Soon</span>
+            </a>
+        </li>
+
+        <!-- Fines module - Phase 5 -->
+        <li class="sidebar-heading">Finances (Phase 5)</li>
+        <li class="nav-item">
+            <a href="#" class="nav-link-custom disabled" tabindex="-1" aria-disabled="true">
+                <i class="bi bi-cash-coin"></i>
+                <span>Manage Fines</span>
+                <span class="badge-future">Soon</span>
+            </a>
+        </li>
+
+        <!-- Reports module - Phase 6 -->
+        <li class="sidebar-heading">Analytics (Phase 6)</li>
+        <li class="nav-item">
+            <a href="#" class="nav-link-custom disabled" tabindex="-1" aria-disabled="true">
+                <i class="bi bi-graph-up-arrow"></i>
+                <span>System Reports</span>
+                <span class="badge-future">Soon</span>
+            </a>
+        </li>
+        <?php else: ?>
+        <!-- Member specific future modules -->
+        <li class="sidebar-heading">My Library</li>
+        <li class="nav-item">
+            <a href="#" class="nav-link-custom disabled" tabindex="-1" aria-disabled="true">
+                <i class="bi bi-bookmark-check"></i>
+                <span>Borrowed Books</span>
+                <span class="badge-future">Soon</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="#" class="nav-link-custom disabled" tabindex="-1" aria-disabled="true">
+                <i class="bi bi-receipt"></i>
+                <span>My Fines</span>
+                <span class="badge-future">Soon</span>
+            </a>
+        </li>
+        <?php endif; ?>
+
+        <!-- Logout Action -->
+        <li class="sidebar-heading">Session</li>
+        <li class="nav-item">
+            <a href="<?php echo BASE_URL; ?>auth/logout.php" class="nav-link-custom text-danger">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Sign Out</span>
+            </a>
+        </li>
+    </ul>
+
+    <!-- Sidebar Footer User Card -->
+    <div class="sidebar-footer">
+        <div class="d-flex align-items-center gap-2">
+            <img src="<?php echo get_avatar_url(isset($_SESSION['avatar']) ? $_SESSION['avatar'] : null); ?>" alt="Avatar" class="user-avatar-sm flex-shrink-0">
+            <div class="sidebar-user-details overflow-hidden">
+                <div class="text-white text-truncate small fw-bold"><?php echo sanitize(isset($_SESSION['full_name']) ? $_SESSION['full_name'] : 'User'); ?></div>
+                <div class="text-muted text-truncate" style="font-size: 0.75rem;"><?php echo sanitize(isset($_SESSION['email']) ? $_SESSION['email'] : ''); ?></div>
+            </div>
+        </div>
+    </div>
+</aside>
