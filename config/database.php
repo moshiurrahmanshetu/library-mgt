@@ -1,15 +1,8 @@
 <?php
 /**
  * Database Configuration & Connection Handler
- * Library Management System - Phase 1
+ * Library Management System
  */
-
-// Prevent direct access issues by defining base constants if not already defined
-if (!defined('DB_HOST')) define('DB_HOST', 'localhost');
-if (!defined('DB_NAME')) define('DB_NAME', 'library_management_system');
-if (!defined('DB_USER')) define('DB_USER', 'root');
-if (!defined('DB_PASS')) define('DB_PASS', '');
-if (!defined('DB_CHARSET')) define('DB_CHARSET', 'utf8mb4');
 
 // Root physical path
 if (!defined('ROOT_PATH')) {
@@ -33,6 +26,28 @@ if (!defined('BASE_URL')) {
     }
 }
 
+// Check if installation configuration and lock exist
+$config_file = __DIR__ . DIRECTORY_SEPARATOR . 'installed.config.php';
+$lock_file   = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'install' . DIRECTORY_SEPARATOR . 'installed.lock';
+
+if (file_exists($config_file) && file_exists($lock_file)) {
+    require_once $config_file;
+} else {
+    // If not running in CLI mode and not installed, redirect to the installer wizard
+    if (php_sapi_name() !== 'cli' && !headers_sent()) {
+        header("Location: " . BASE_URL . "install/index.php");
+        exit;
+    }
+}
+
+// Standard fallback defaults
+if (!defined('DB_HOST'))    define('DB_HOST', 'localhost');
+if (!defined('DB_PORT'))    define('DB_PORT', '3306');
+if (!defined('DB_NAME'))    define('DB_NAME', 'library_management_system');
+if (!defined('DB_USER'))    define('DB_USER', 'root');
+if (!defined('DB_PASS'))    define('DB_PASS', '');
+if (!defined('DB_CHARSET')) define('DB_CHARSET', 'utf8mb4');
+
 /**
  * Returns a shared PDO database instance with strict error handling and prepared statements.
  *
@@ -43,7 +58,8 @@ function getDBConnection() {
     static $pdo = null;
 
     if ($pdo === null) {
-        $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET;
+        $port_segment = defined('DB_PORT') && !empty(DB_PORT) ? ";port=" . DB_PORT : "";
+        $dsn = "mysql:host=" . DB_HOST . $port_segment . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET;
         $options = [
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
@@ -53,7 +69,6 @@ function getDBConnection() {
         try {
             $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
         } catch (PDOException $e) {
-            // In development, display error; in production, log and show friendly message
             die("Database Connection Error: " . htmlspecialchars($e->getMessage()));
         }
     }
@@ -61,5 +76,5 @@ function getDBConnection() {
     return $pdo;
 }
 
-// Global PDO reference for convenience
+// Global PDO reference
 $pdo = getDBConnection();

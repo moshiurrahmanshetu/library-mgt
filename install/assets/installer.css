@@ -1,0 +1,177 @@
+/**
+ * Installer Wizard Custom Stylesheet
+ * Library Management System - Phase 8
+ * Palette: Slate, Navy, Teal, Charcoal, Soft Gray, White
+ */
+
+:root {
+    --inst-bg-app: #f8fafc;
+    --inst-primary: #1e293b;
+    --inst-primary-hover: #0f172a;
+    --inst-accent: #0f766e;
+    --inst-accent-hover: #115e59;
+    --inst-card-bg: #ffffff;
+    --inst-border-color: #e2e8f0;
+    --inst-text-main: #1e293b;
+    --inst-text-muted: #64748b;
+}
+
+body {
+    background-color: var(--inst-bg-app);
+    color: var(--inst-text-main);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.installer-container {
+    max-width: 780px;
+    margin: 40px auto;
+    width: 100%;
+}
+
+.installer-card {
+    background: var(--inst-card-bg);
+    border: 1px solid var(--inst-border-color);
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+}
+
+.installer-header {
+    border-bottom: 1px solid var(--inst-border-color);
+    padding: 24px 32px;
+}
+
+.installer-brand {
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--inst-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.installer-body {
+    padding: 32px;
+}
+
+.installer-footer {
+    border-top: 1px solid var(--inst-border-color);
+    padding: 20px 32px;
+    background-color: #fafafa;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Steps Progress Pill List */
+.step-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    position: relative;
+}
+
+.step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+}
+
+.step-bubble {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: #e2e8f0;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+    transition: all 0.2s ease;
+}
+
+.step-item.active .step-bubble {
+    background-color: var(--inst-primary);
+    color: #ffffff;
+}
+
+.step-item.completed .step-bubble {
+    background-color: var(--inst-accent);
+    color: #ffffff;
+}
+
+.step-label {
+    font-size: 0.75rem;
+    color: var(--inst-text-muted);
+    font-weight: 500;
+}
+
+.step-item.active .step-label {
+    color: var(--inst-primary);
+    font-weight: 700;
+}
+
+.btn-installer-primary {
+    background-color: var(--inst-primary);
+    border-color: var(--inst-primary);
+    color: #ffffff;
+    padding: 8px 24px;
+    font-weight: 500;
+    border-radius: 6px;
+}
+
+.btn-installer-primary:hover, .btn-installer-primary:focus {
+    background-color: var(--inst-primary-hover);
+    border-color: var(--inst-primary-hover);
+    color: #ffffff;
+}
+
+.btn-installer-accent {
+    background-color: var(--inst-accent);
+    border-color: var(--inst-accent);
+    color: #ffffff;
+    padding: 8px 24px;
+    font-weight: 500;
+    border-radius: 6px;
+}
+
+.btn-installer-accent:hover {
+    background-color: var(--inst-accent-hover);
+    border-color: var(--inst-accent-hover);
+    color: #ffffff;
+}
+
+.req-badge-pass {
+    background-color: rgba(15, 118, 110, 0.1);
+    color: #0f766e;
+    border: 1px solid rgba(15, 118, 110, 0.2);
+}
+
+.req-badge-fail {
+    background-color: rgba(220, 38, 38, 0.1);
+    color: #dc2626;
+    border: 1px solid rgba(220, 38, 38, 0.2);
+}
+
+.sql-file-item {
+    font-family: monospace;
+    font-size: 0.85rem;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background-color: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
