@@ -113,13 +113,12 @@ $is_admin = ($user_role === 'admin');
             </a>
         </li>
 
-        <!-- Fines module - Phase 5 -->
-        <li class="sidebar-heading">Finances (Phase 5)</li>
+        <!-- Fines Management (Phase 5) -->
+        <li class="sidebar-heading">Finances</li>
         <li class="nav-item">
-            <a href="#" class="nav-link-custom disabled" tabindex="-1" aria-disabled="true">
+            <a href="<?php echo BASE_URL; ?>fines/list_fines.php" class="nav-link-custom <?php echo ($current_dir === 'fines') ? 'active' : ''; ?>">
                 <i class="bi bi-cash-coin"></i>
                 <span>Manage Fines</span>
-                <span class="badge-future">Soon</span>
             </a>
         </li>
 
@@ -148,10 +147,9 @@ $is_admin = ($user_role === 'admin');
             </a>
         </li>
         <li class="nav-item">
-            <a href="#" class="nav-link-custom disabled" tabindex="-1" aria-disabled="true">
+            <a href="<?php echo BASE_URL; ?>fines/my_fines.php" class="nav-link-custom <?php echo ($current_script === 'my_fines.php') ? 'active' : ''; ?>">
                 <i class="bi bi-receipt"></i>
                 <span>My Fines</span>
-                <span class="badge-future">Soon</span>
             </a>
         </li>
         <?php endif; ?>

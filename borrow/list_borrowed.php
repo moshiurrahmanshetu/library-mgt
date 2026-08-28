@@ -5,6 +5,7 @@
  */
 
 require_once dirname(__DIR__) . '/includes/auth_check.php';
+require_once dirname(__DIR__) . '/includes/fine_helper.php';
 
 // Only Admin and Librarian can view complete circulation history
 require_role(['admin', 'librarian']);
@@ -61,12 +62,18 @@ try {
                br.fine_amount, br.fine_per_day, br.status,
                b.title AS book_title, b.accession_number,
                u.full_name AS member_name, mp.member_code,
-               issuer.full_name AS issuer_name
+               issuer.full_name AS issuer_name,
+               COALESCE(fp.total_paid, 0) AS total_paid
         FROM borrow_records br
         INNER JOIN books b ON br.book_id = b.id
         INNER JOIN users u ON br.member_id = u.id
         LEFT JOIN member_profiles mp ON u.id = mp.user_id
         INNER JOIN users issuer ON br.issued_by = issuer.id
+        LEFT JOIN (
+            SELECT borrow_id, SUM(amount_paid) AS total_paid
+            FROM fine_payments
+            GROUP BY borrow_id
+        ) fp ON br.id = fp.borrow_id
         {$where_sql}
         ORDER BY br.id DESC
         LIMIT :limit OFFSET :offset
@@ -170,14 +177,15 @@ require_once dirname(__DIR__) . '/includes/header.php';
                         <th style="min-width: 120px;">Due Date</th>
                         <th style="min-width: 120px;">Return Date</th>
                         <th class="text-center" style="width: 130px;">Loan Status</th>
-                        <th class="text-end" style="width: 110px;">Fine</th>
+                        <th class="text-end" style="width: 100px;">Fine</th>
+                        <th class="text-center" style="width: 110px;">Payment Status</th>
                         <th class="text-end pe-4" style="width: 100px;">Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($records)): ?>
                         <tr>
-                            <td colspan="9" class="text-center py-5 text-muted">
+                            <td colspan="10" class="text-center py-5 text-muted">
                                 <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
                                 <?php if (!empty($search) || $status !== 'all'): ?>
                                     No circulation records matched your search/filter criteria.
@@ -203,6 +211,8 @@ require_once dirname(__DIR__) . '/includes/header.php';
                                 } else {
                                     $status_badge = '<span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">Borrowed</span>';
                                 }
+
+                                $fine_status = calculate_fine_status($r['fine_amount'], $r['total_paid']);
                             ?>
                             <tr>
                                 <td class="ps-4 text-muted fw-semibold"><?php echo (int)$r['id']; ?></td>
@@ -233,6 +243,9 @@ require_once dirname(__DIR__) . '/includes/header.php';
                                 </td>
                                 <td class="text-end fw-semibold <?php echo ((float)$r['fine_amount'] > 0) ? 'text-danger' : 'text-muted'; ?>">
                                     $<?php echo number_format((float)$r['fine_amount'], 2); ?>
+                                </td>
+                                <td class="text-center">
+                                    <?php echo render_fine_status_badge($fine_status['status']); ?>
                                 </td>
                                 <td class="text-end pe-4">
                                     <?php if (!$is_returned): ?>
