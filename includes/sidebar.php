@@ -92,13 +92,24 @@ $is_admin = ($user_role === 'admin');
             </a>
         </li>
 
-        <!-- Issue & Return module - Phase 4 -->
-        <li class="sidebar-heading">Circulation (Phase 4)</li>
+        <!-- Circulation Management (Phase 4) -->
+        <li class="sidebar-heading">Circulation</li>
         <li class="nav-item">
-            <a href="#" class="nav-link-custom disabled" tabindex="-1" aria-disabled="true">
+            <a href="<?php echo BASE_URL; ?>borrow/issue_book.php" class="nav-link-custom <?php echo ($current_script === 'issue_book.php') ? 'active' : ''; ?>">
+                <i class="bi bi-journal-arrow-up"></i>
+                <span>Issue Book</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="<?php echo BASE_URL; ?>borrow/return_book.php" class="nav-link-custom <?php echo ($current_script === 'return_book.php') ? 'active' : ''; ?>">
+                <i class="bi bi-journal-arrow-down"></i>
+                <span>Return Book</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="<?php echo BASE_URL; ?>borrow/list_borrowed.php" class="nav-link-custom <?php echo ($current_script === 'list_borrowed.php') ? 'active' : ''; ?>">
                 <i class="bi bi-arrow-left-right"></i>
-                <span>Issue & Returns</span>
-                <span class="badge-future">Soon</span>
+                <span>Borrow Records</span>
             </a>
         </li>
 
@@ -131,10 +142,9 @@ $is_admin = ($user_role === 'admin');
             </a>
         </li>
         <li class="nav-item">
-            <a href="#" class="nav-link-custom disabled" tabindex="-1" aria-disabled="true">
+            <a href="<?php echo BASE_URL; ?>borrow/my_borrowed.php" class="nav-link-custom <?php echo ($current_script === 'my_borrowed.php') ? 'active' : ''; ?>">
                 <i class="bi bi-bookmark-check"></i>
-                <span>Borrowed Books</span>
-                <span class="badge-future">Soon</span>
+                <span>My Borrowed Books</span>
             </a>
         </li>
         <li class="nav-item">

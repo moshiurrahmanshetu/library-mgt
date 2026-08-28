@@ -43,6 +43,24 @@ try {
     exit;
 }
 
+// Fetch member's currently borrowed active loans (Phase 4)
+$active_loans = [];
+try {
+    $borrow_stmt = $db->prepare("
+        SELECT br.id, br.issue_date, br.due_date, br.fine_per_day,
+               b.id AS book_id, b.title, b.accession_number
+        FROM borrow_records br
+        INNER JOIN books b ON br.book_id = b.id
+        WHERE br.member_id = :member_id AND br.status = 'borrowed'
+        ORDER BY br.due_date ASC
+    ");
+    $borrow_stmt->execute([':member_id' => $user_id]);
+    $active_loans = $borrow_stmt->fetchAll();
+} catch (PDOException $e) {
+    $active_loans = [];
+}
+
+$today = date('Y-m-d');
 $page_title = "Member Details: " . sanitize($member['full_name']);
 require_once dirname(__DIR__) . '/includes/header.php';
 ?>
@@ -169,17 +187,80 @@ require_once dirname(__DIR__) . '/includes/header.php';
             </div>
         </div>
 
-        <!-- Placeholder Section 1: Currently Borrowed Books (Phase 4) -->
+        <!-- Currently Borrowed Books Section (Phase 4 Live Query) -->
         <div class="card border shadow-sm mb-4">
             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                 <h6 class="fw-bold mb-0 text-dark">
                     <i class="bi bi-journal-arrow-up me-2 text-muted"></i>Currently Borrowed Books
                 </h6>
-                <span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-25" style="font-size: 0.7rem;">Phase 4 Circulation</span>
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25" style="font-size: 0.7rem;">
+                    <?php echo count($active_loans); ?> Active Loan(s)
+                </span>
             </div>
-            <div class="card-body p-4 text-center text-muted py-4">
-                <i class="bi bi-journal-check fs-2 text-secondary d-block mb-2"></i>
-                <p class="mb-0 small">No active book loans on record. Real-time borrowing records will be available in Phase 4 (Issue & Return Management).</p>
+            <div class="card-body p-0">
+                <?php if (empty($active_loans)): ?>
+                    <div class="p-4 text-center text-muted">
+                        <i class="bi bi-journal-check fs-2 text-secondary d-block mb-1"></i>
+                        <p class="mb-0 small">This member currently has no active book loans.</p>
+                    </div>
+                <?php else: ?>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light text-secondary small text-uppercase" style="font-size: 0.75rem;">
+                                <tr>
+                                    <th class="ps-3">Book Title</th>
+                                    <th>Accession No</th>
+                                    <th>Issue Date</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                    <th class="text-end pe-3">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($active_loans as $loan): ?>
+                                    <?php
+                                        $dueDateObj = new DateTime($loan['due_date']);
+                                        $todayObj   = new DateTime($today);
+                                        $isOverdue  = ($todayObj > $dueDateObj);
+                                        $lateDays   = $isOverdue ? $todayObj->diff($dueDateObj)->days : 0;
+                                    ?>
+                                    <tr>
+                                        <td class="ps-3">
+                                            <a href="<?php echo BASE_URL; ?>books/view_book.php?id=<?php echo (int)$loan['book_id']; ?>" class="text-decoration-none fw-bold text-dark">
+                                                <?php echo sanitize($loan['title']); ?>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <code class="text-dark"><?php echo sanitize($loan['accession_number']); ?></code>
+                                        </td>
+                                        <td class="text-muted small">
+                                            <?php echo date('M d, Y', strtotime($loan['issue_date'])); ?>
+                                        </td>
+                                        <td class="small <?php echo ($isOverdue) ? 'text-danger fw-bold' : 'text-dark'; ?>">
+                                            <?php echo date('M d, Y', strtotime($loan['due_date'])); ?>
+                                        </td>
+                                        <td>
+                                            <?php if ($isOverdue): ?>
+                                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">
+                                                    Overdue (<?php echo $lateDays; ?>d)
+                                                </span>
+                                            <?php else: ?>
+                                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
+                                                    On Time
+                                                </span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td class="text-end pe-3">
+                                            <a href="<?php echo BASE_URL; ?>borrow/return_book.php?record_id=<?php echo (int)$loan['id']; ?>" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size: 0.75rem;">
+                                                Return
+                                            </a>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
 
