@@ -36,7 +36,7 @@ try {
     
     // Fetch user and joined role information using prepared statement
     $stmt = $db->prepare("
-        SELECT u.id, u.full_name, u.email, u.phone, u.password, u.avatar, u.status, r.role_name
+        SELECT u.id, u.role_id, u.full_name, u.email, u.phone, u.password, u.avatar, u.status, r.role_name
         FROM users u
         INNER JOIN roles r ON u.role_id = r.id
         WHERE u.email = :email
@@ -71,13 +71,25 @@ try {
     // Clean up temporary session data
     unset($_SESSION['old_email']);
 
+    // Fetch granted RBAC permissions for this user's role (Phase 7)
+    $perm_stmt = $db->prepare("
+        SELECT p.permission_key
+        FROM permissions p
+        INNER JOIN role_permissions rp ON p.id = rp.permission_id
+        WHERE rp.role_id = :role_id
+    ");
+    $perm_stmt->execute([':role_id' => $user['role_id']]);
+    $permissions = $perm_stmt->fetchAll(PDO::FETCH_COLUMN);
+
     // Populate active session
-    $_SESSION['user_id']   = (int)$user['id'];
-    $_SESSION['full_name'] = $user['full_name'];
-    $_SESSION['email']     = $user['email'];
-    $_SESSION['phone']     = $user['phone'];
-    $_SESSION['role']      = $user['role_name'];
-    $_SESSION['avatar']    = $user['avatar'];
+    $_SESSION['user_id']     = (int)$user['id'];
+    $_SESSION['role_id']     = (int)$user['role_id'];
+    $_SESSION['full_name']   = $user['full_name'];
+    $_SESSION['email']       = $user['email'];
+    $_SESSION['phone']       = $user['phone'];
+    $_SESSION['role']        = $user['role_name'];
+    $_SESSION['avatar']      = $user['avatar'];
+    $_SESSION['permissions'] = $permissions ?: [];
 
     set_flash('success', 'Welcome back, ' . htmlspecialchars($user['full_name']) . '!');
     header("Location: " . BASE_URL . "dashboard/index.php");

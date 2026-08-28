@@ -24,8 +24,12 @@ $where_clauses = [];
 $params = [];
 
 if (!empty($search)) {
-    $where_clauses[] = "(u.full_name LIKE :search OR mp.member_code LIKE :search OR b.title LIKE :search OR b.accession_number LIKE :search)";
-    $params[':search'] = '%' . $search . '%';
+    $where_clauses[] = "(u.full_name LIKE :s1 OR mp.member_code LIKE :s2 OR b.title LIKE :s3 OR b.accession_number LIKE :s4)";
+    $term = '%' . $search . '%';
+    $params[':s1'] = $term;
+    $params[':s2'] = $term;
+    $params[':s3'] = $term;
+    $params[':s4'] = $term;
 }
 
 if ($status === 'borrowed') {

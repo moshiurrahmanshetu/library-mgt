@@ -21,52 +21,39 @@ $db = getDBConnection();
 
 try {
     // 1. Fetch all matching fine records
+    $where_clauses = ["br.fine_amount > 0"];
+    $params = [];
+
+    if (!empty($search)) {
+        $where_clauses[] = "(u.full_name LIKE :s1 OR mp.member_code LIKE :s2 OR b.title LIKE :s3 OR b.accession_number LIKE :s4)";
+        $term = '%' . $search . '%';
+        $params[':s1'] = $term;
+        $params[':s2'] = $term;
+        $params[':s3'] = $term;
+        $params[':s4'] = $term;
+    }
+
+    $where_sql = 'WHERE ' . implode(' AND ', $where_clauses);
+
     $sql = "
-        SELECT 
-            br.id AS borrow_id,
-            br.book_id,
-            br.member_id,
-            br.issue_date,
-            br.due_date,
-            br.return_date,
-            br.fine_amount,
-            br.status AS loan_status,
-            b.title AS book_title,
-            b.accession_number,
-            u.full_name AS member_name,
-            u.email AS member_email,
-            mp.member_code,
-            COALESCE(SUM(fp.amount_paid), 0) AS total_paid
+        SELECT br.id AS borrow_id, br.book_id, br.member_id, br.issue_date, br.due_date, br.return_date,
+               br.fine_amount, br.status AS loan_status,
+               b.title AS book_title, b.accession_number,
+               u.full_name AS member_name, u.email AS member_email, mp.member_code,
+               COALESCE(SUM(fp.amount_paid), 0) AS total_paid
         FROM borrow_records br
         INNER JOIN books b ON br.book_id = b.id
         INNER JOIN users u ON br.member_id = u.id
         LEFT JOIN member_profiles mp ON u.id = mp.user_id
         LEFT JOIN fine_payments fp ON br.id = fp.borrow_id
-        WHERE br.fine_amount > 0
-          AND (
-              ? = ''
-              OR u.full_name LIKE ?
-              OR mp.member_code LIKE ?
-              OR b.title LIKE ?
-              OR b.accession_number LIKE ?
-          )
+        {$where_sql}
         GROUP BY br.id
         ORDER BY br.id DESC
     ";
 
     $stmt = $db->prepare($sql);
-
-    $search_like = '%' . $search . '%';
-
-    $stmt->execute([
-        $search,
-        $search_like,
-        $search_like,
-        $search_like,
-        $search_like
-    ]);
-
-    $all_rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $stmt->execute($params);
+    $all_rows = $stmt->fetchAll();
 
 
     // 2. Compute live statuses and apply status filtering

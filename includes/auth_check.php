@@ -61,6 +61,62 @@ function require_role($allowed_roles) {
 }
 
 /**
+ * Check if the currently authenticated user has a specific permission key.
+ * Uses cached session permissions with a fallback to live database lookup.
+ *
+ * @param string $permission_key
+ * @return bool
+ */
+function has_permission($permission_key) {
+    if (!is_logged_in()) {
+        return false;
+    }
+
+    $permission_key = trim((string)$permission_key);
+    if (empty($permission_key)) {
+        return false;
+    }
+
+    // 1. If permissions array is cached in session, check directly
+    if (isset($_SESSION['permissions']) && is_array($_SESSION['permissions'])) {
+        return in_array($permission_key, $_SESSION['permissions'], true);
+    }
+
+    // 2. Fallback to live database query
+    try {
+        $db = getDBConnection();
+        $role_id = isset($_SESSION['role_id']) ? (int)$_SESSION['role_id'] : 0;
+
+        if ($role_id <= 0 && isset($_SESSION['user_id'])) {
+            $u_stmt = $db->prepare("SELECT role_id FROM users WHERE id = :id LIMIT 1");
+            $u_stmt->execute([':id' => (int)$_SESSION['user_id']]);
+            $u_row = $u_stmt->fetch();
+            $role_id = $u_row ? (int)$u_row['role_id'] : 0;
+            if ($role_id > 0) {
+                $_SESSION['role_id'] = $role_id;
+            }
+        }
+
+        if ($role_id <= 0) {
+            return false;
+        }
+
+        $stmt = $db->prepare("
+            SELECT COUNT(*) AS allowed
+            FROM role_permissions rp
+            INNER JOIN permissions p ON rp.permission_id = p.id
+            WHERE rp.role_id = :role_id AND p.permission_key = :perm_key
+        ");
+        $stmt->execute([':role_id' => $role_id, ':perm_key' => $permission_key]);
+        $row = $stmt->fetch();
+
+        return ($row && (int)$row['allowed'] > 0);
+    } catch (PDOException $e) {
+        return false;
+    }
+}
+
+/**
  * Sanitize output string to prevent Cross-Site Scripting (XSS).
  *
  * @param string|null $data

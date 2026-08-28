@@ -34,8 +34,12 @@ $where_clauses = [];
 $params = [];
 
 if (!empty($search)) {
-    $where_clauses[] = "(b.title LIKE :search OR b.author LIKE :search OR b.isbn LIKE :search OR b.accession_number LIKE :search)";
-    $params[':search'] = '%' . $search . '%';
+    $where_clauses[] = "(b.title LIKE :s1 OR b.author LIKE :s2 OR b.isbn LIKE :s3 OR b.accession_number LIKE :s4)";
+    $term = '%' . $search . '%';
+    $params[':s1'] = $term;
+    $params[':s2'] = $term;
+    $params[':s3'] = $term;
+    $params[':s4'] = $term;
 }
 
 if ($category_id > 0) {

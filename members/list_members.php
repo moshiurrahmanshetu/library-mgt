@@ -23,8 +23,12 @@ $where_clauses = ["u.role_id = (SELECT id FROM roles WHERE role_name = 'member' 
 $params = [];
 
 if (!empty($search)) {
-    $where_clauses[] = "(u.full_name LIKE :search OR u.email LIKE :search OR u.phone LIKE :search OR mp.member_code LIKE :search)";
-    $params[':search'] = '%' . $search . '%';
+    $where_clauses[] = "(u.full_name LIKE :s1 OR u.email LIKE :s2 OR u.phone LIKE :s3 OR mp.member_code LIKE :s4)";
+    $term = '%' . $search . '%';
+    $params[':s1'] = $term;
+    $params[':s2'] = $term;
+    $params[':s3'] = $term;
+    $params[':s4'] = $term;
 }
 
 if (!empty($status) && in_array($status, ['active', 'inactive', 'blocked'], true)) {

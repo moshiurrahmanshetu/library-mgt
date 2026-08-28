@@ -122,15 +122,61 @@ $is_admin = ($user_role === 'admin');
             </a>
         </li>
 
-        <!-- Reports module - Phase 6 -->
-        <li class="sidebar-heading">Analytics (Phase 6)</li>
+        <!-- Reports & Analytics (Phase 6) -->
+        <li class="sidebar-heading">Reports & Analytics</li>
         <li class="nav-item">
-            <a href="#" class="nav-link-custom disabled" tabindex="-1" aria-disabled="true">
-                <i class="bi bi-graph-up-arrow"></i>
-                <span>System Reports</span>
-                <span class="badge-future">Soon</span>
+            <a href="<?php echo BASE_URL; ?>reports/book_report.php" class="nav-link-custom <?php echo ($current_script === 'book_report.php') ? 'active' : ''; ?>">
+                <i class="bi bi-book"></i>
+                <span>Book Inventory</span>
             </a>
         </li>
+        <li class="nav-item">
+            <a href="<?php echo BASE_URL; ?>reports/issued_book_report.php" class="nav-link-custom <?php echo ($current_script === 'issued_book_report.php') ? 'active' : ''; ?>">
+                <i class="bi bi-journal-arrow-up"></i>
+                <span>Issued Loans</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="<?php echo BASE_URL; ?>reports/returned_book_report.php" class="nav-link-custom <?php echo ($current_script === 'returned_book_report.php') ? 'active' : ''; ?>">
+                <i class="bi bi-journal-arrow-down"></i>
+                <span>Returned Books</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="<?php echo BASE_URL; ?>reports/overdue_book_report.php" class="nav-link-custom <?php echo ($current_script === 'overdue_book_report.php') ? 'active' : ''; ?>">
+                <i class="bi bi-exclamation-triangle"></i>
+                <span>Overdue Loans</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="<?php echo BASE_URL; ?>reports/fine_report.php" class="nav-link-custom <?php echo ($current_script === 'fine_report.php') ? 'active' : ''; ?>">
+                <i class="bi bi-receipt"></i>
+                <span>Fines & Payments</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="<?php echo BASE_URL; ?>reports/member_report.php" class="nav-link-custom <?php echo ($current_script === 'member_report.php') ? 'active' : ''; ?>">
+                <i class="bi bi-people"></i>
+                <span>Member Registry</span>
+            </a>
+        </li>
+
+        <?php if ($user_role === 'admin'): ?>
+        <!-- Access Control (Phase 7 - Admin Only) -->
+        <li class="sidebar-heading">Access Control</li>
+        <li class="nav-item">
+            <a href="<?php echo BASE_URL; ?>users/list_users.php" class="nav-link-custom <?php echo ($current_dir === 'users') ? 'active' : ''; ?>">
+                <i class="bi bi-person-gear"></i>
+                <span>Manage Users</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="<?php echo BASE_URL; ?>roles/list_roles.php" class="nav-link-custom <?php echo ($current_dir === 'roles') ? 'active' : ''; ?>">
+                <i class="bi bi-shield-lock"></i>
+                <span>Manage Roles</span>
+            </a>
+        </li>
+        <?php endif; ?>
         <?php else: ?>
         <!-- Member specific modules -->
         <li class="sidebar-heading">My Library</li>
